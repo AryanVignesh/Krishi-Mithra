@@ -1,9 +1,26 @@
+// src/app/(main)/layout.tsx
+"use client";
+
 import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Header } from "@/components/header";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { useAuth } from "@/hooks/use-auth";
+import { useRouter } from "next/navigation";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    router.push("/auth/login");
+    return null;
+  }
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">

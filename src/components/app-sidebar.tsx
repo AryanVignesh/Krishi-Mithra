@@ -68,16 +68,6 @@ export function AppSidebar() {
         </SidebarMenu>
 
         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton className="justify-start" asChild>
-                <Link href="#">
-                  <Settings className="h-5 w-5" />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
         </SidebarFooter>
       </SidebarContent>
     </Sidebar>
