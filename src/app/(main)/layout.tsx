@@ -2,6 +2,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Header } from "@/components/header";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -12,13 +13,15 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/auth/login");
+    }
+  }, [user, loading, router]);
 
-  if (!user) {
-    router.push("/auth/login");
-    return null;
+
+  if (loading || !user) {
+    return <div>Loading...</div>;
   }
 
   return (
