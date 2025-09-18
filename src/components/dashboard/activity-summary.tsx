@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useFlow } from "@genkit-ai/next/client";
-import { summarizeActivityLogs } from "@/ai/flows/summarize-activity-logs";
+import { useState, useTransition } from "react";
+import { summarizeActivityLogs, SummarizeActivityLogsInput } from "@/ai/flows/summarize-activity-logs";
 import {
   Card,
   CardContent,
@@ -16,27 +15,16 @@ import { useToast } from "@/hooks/use-toast";
 import { Bot, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
+async function runSummary(input: SummarizeActivityLogsInput) {
+    const { summary } = await summarizeActivityLogs(input);
+    return { summary };
+}
+
 export function ActivitySummary() {
   const { toast } = useToast();
   const [logs, setLogs] = useState("");
   const [summary, setSummary] = useState("");
-  const { run, running } = useFlow(summarizeActivityLogs, {
-    onSuccess: (result) => {
-      setSummary(result.summary);
-      toast({
-        title: "Summary Generated",
-        description: "Your activity log summary is ready.",
-      });
-    },
-    onError: (err) => {
-      console.error(err);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to generate summary. Please try again.",
-      });
-    },
-  });
+  const [isPending, startTransition] = useTransition();
 
   const handleSubmit = () => {
     if (!logs.trim()) {
@@ -48,7 +36,24 @@ export function ActivitySummary() {
       return;
     }
     setSummary("");
-    run({ activityLogs: logs });
+
+    startTransition(async () => {
+        try {
+            const result = await runSummary({ activityLogs: logs });
+            setSummary(result.summary);
+            toast({
+                title: "Summary Generated",
+                description: "Your activity log summary is ready.",
+            });
+        } catch (err) {
+            console.error(err);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to generate summary. Please try again.",
+            });
+        }
+    });
   };
 
   return (
@@ -68,14 +73,14 @@ export function ActivitySummary() {
           value={logs}
           onChange={(e) => setLogs(e.target.value)}
           rows={4}
-          disabled={running}
+          disabled={isPending}
         />
-        <Button onClick={handleSubmit} disabled={running} className="w-full">
-          {running && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {running ? "Generating..." : "Generate Summary"}
+        <Button onClick={handleSubmit} disabled={isPending} className="w-full">
+          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isPending ? "Generating..." : "Generate Summary"}
         </Button>
-        {(running || summary) && <Separator />}
-        {running && !summary && (
+        {(isPending || summary) && <Separator />}
+        {isPending && !summary && (
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">
               Generating summary...

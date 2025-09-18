@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useFlow } from "@genkit-ai/next/client";
+import { useState, useTransition } from "react";
 import {
   generateInitialFarmProfile,
+  type GenerateInitialFarmProfileInput,
   type GenerateInitialFarmProfileOutput,
 } from "@/ai/flows/generate-initial-farm-profile";
 import {
@@ -20,28 +20,16 @@ import { Bot, Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
+async function runGenerateProfile(input: GenerateInitialFarmProfileInput) {
+    const result = await generateInitialFarmProfile(input);
+    return result;
+}
+
 export function FarmProfileGenerator() {
   const { toast } = useToast();
   const [description, setDescription] = useState("");
   const [profile, setProfile] = useState<GenerateInitialFarmProfileOutput | null>(null);
-
-  const { run, running } = useFlow(generateInitialFarmProfile, {
-    onSuccess: (result) => {
-      setProfile(result);
-      toast({
-        title: "Profile Generated",
-        description: "We've created a draft profile for you. Please review and save.",
-      });
-    },
-    onError: (err) => {
-      console.error(err);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to generate profile. Please try again.",
-      });
-    },
-  });
+  const [isPending, startTransition] = useTransition();
 
   const handleSubmit = () => {
     if (!description.trim()) {
@@ -53,7 +41,23 @@ export function FarmProfileGenerator() {
       return;
     }
     setProfile(null);
-    run({ farmDescriptionMalayalam: description });
+    startTransition(async () => {
+        try {
+            const result = await runGenerateProfile({ farmDescriptionMalayalam: description });
+            setProfile(result);
+            toast({
+                title: "Profile Generated",
+                description: "We've created a draft profile for you. Please review and save.",
+            });
+        } catch (err) {
+            console.error(err);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to generate profile. Please try again.",
+            });
+        }
+    });
   };
 
   return (
@@ -73,20 +77,20 @@ export function FarmProfileGenerator() {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={5}
-          disabled={running}
+          disabled={isPending}
         />
-        <Button onClick={handleSubmit} disabled={running} className="w-full">
-          {running && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {running ? "Generating..." : "Generate Profile"}
+        <Button onClick={handleSubmit} disabled={isPending} className="w-full">
+          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isPending ? "Generating..." : "Generate Profile"}
         </Button>
-        {(running || profile) && (
+        {(isPending || profile) && (
           <div className="space-y-4 pt-4 border-t">
             <h3 className="font-semibold">Generated Profile Draft:</h3>
             <div className="space-y-2">
               <Label>Location</Label>
               <Input
-                value={running && !profile ? "" : profile?.location || ""}
-                placeholder={running ? "Analyzing..." : "Location"}
+                value={isPending && !profile ? "" : profile?.location || ""}
+                placeholder={isPending ? "Analyzing..." : "Location"}
                 readOnly
                 className="bg-muted"
               />
@@ -94,8 +98,8 @@ export function FarmProfileGenerator() {
             <div className="space-y-2">
               <Label>Land Size</Label>
               <Input
-                value={running && !profile ? "" : profile?.landSize || ""}
-                placeholder={running ? "Analyzing..." : "Land Size"}
+                value={isPending && !profile ? "" : profile?.landSize || ""}
+                placeholder={isPending ? "Analyzing..." : "Land Size"}
                 readOnly
                 className="bg-muted"
               />
@@ -103,8 +107,8 @@ export function FarmProfileGenerator() {
              <div className="space-y-2">
               <Label>Primary Crop</Label>
               <Input
-                value={running && !profile ? "" : profile?.crop || ""}
-                placeholder={running ? "Analyzing..." : "Primary Crop"}
+                value={isPending && !profile ? "" : profile?.crop || ""}
+                placeholder={isPending ? "Analyzing..." : "Primary Crop"}
                 readOnly
                 className="bg-muted"
               />
@@ -112,8 +116,8 @@ export function FarmProfileGenerator() {
              <div className="space-y-2">
               <Label>Soil Type</Label>
               <Input
-                value={running && !profile ? "" : profile?.soilType || ""}
-                placeholder={running ? "Analyzing..." : "Soil Type"}
+                value={isPending && !profile ? "" : profile?.soilType || ""}
+                placeholder={isPending ? "Analyzing..." : "Soil Type"}
                 readOnly
                 className="bg-muted"
               />
@@ -121,8 +125,8 @@ export function FarmProfileGenerator() {
              <div className="space-y-2">
               <Label>Irrigation Method</Label>
               <Input
-                value={running && !profile ? "" : profile?.irrigationMethod || ""}
-                placeholder={running ? "Analyzing..." : "Irrigation Method"}
+                value={isPending && !profile ? "" : profile?.irrigationMethod || ""}
+                placeholder={isPending ? "Analyzing..." : "Irrigation Method"}
                 readOnly
                 className="bg-muted"
               />

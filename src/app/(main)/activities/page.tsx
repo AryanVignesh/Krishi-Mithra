@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -17,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const activityLogs = [
+const initialActivityLogs = [
   {
     date: "2024-07-20",
     activity: "നെല്ലിന് വെള്ളം കൊടുത്തു (Irrigated the paddy).",
@@ -40,7 +43,29 @@ const activityLogs = [
   },
 ];
 
+type ActivityLog = {
+  date: string;
+  activity: string;
+  notes: string;
+};
+
 export default function ActivitiesPage() {
+  const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(initialActivityLogs);
+  const [newActivity, setNewActivity] = useState("");
+
+  const handleSaveActivity = () => {
+    if (!newActivity.trim()) return;
+
+    const newLog: ActivityLog = {
+      date: new Date().toISOString().split('T')[0],
+      activity: newActivity,
+      notes: "New entry",
+    };
+
+    setActivityLogs([newLog, ...activityLogs]);
+    setNewActivity("");
+  };
+
   return (
     <div className="space-y-8">
       <Card>
@@ -59,9 +84,11 @@ export default function ActivitiesPage() {
               id="activity-log"
               placeholder="e.g., 'ഇന്ന് രാവിലെ വളം ഇട്ടു' (Applied fertilizer this morning)"
               rows={4}
+              value={newActivity}
+              onChange={(e) => setNewActivity(e.target.value)}
             />
           </div>
-          <Button>Save Activity</Button>
+          <Button onClick={handleSaveActivity}>Save Activity</Button>
         </CardContent>
       </Card>
       <Card>

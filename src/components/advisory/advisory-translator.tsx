@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useFlow } from "@genkit-ai/next/client";
-import { translateCropAdvisory } from "@/ai/flows/translate-crop-advisory";
+import { useState, useTransition } from "react";
+import { translateCropAdvisory, TranslateCropAdvisoryInput } from "@/ai/flows/translate-crop-advisory";
 import {
   Card,
   CardContent,
@@ -18,28 +17,17 @@ import { Languages, Loader2 } from "lucide-react";
 const sampleAdvisory =
   "Light rainfall is expected in the next 48 hours. Postpone irrigation to conserve water. Monitor for fungal diseases due to increased humidity.";
 
+async function runTranslate(input: TranslateCropAdvisoryInput) {
+    const { malayalamAdvisory } = await translateCropAdvisory(input);
+    return { malayalamAdvisory };
+}
+
 export function AdvisoryTranslator() {
   const { toast } = useToast();
   const [englishAdvisory, setEnglishAdvisory] = useState(sampleAdvisory);
   const [malayalamAdvisory, setMalayalamAdvisory] = useState("");
+  const [isPending, startTransition] = useTransition();
 
-  const { run, running } = useFlow(translateCropAdvisory, {
-    onSuccess: (result) => {
-      setMalayalamAdvisory(result.malayalamAdvisory);
-      toast({
-        title: "Translation Complete",
-        description: "Advisory has been translated to Malayalam.",
-      });
-    },
-    onError: (err) => {
-      console.error(err);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to translate advisory. Please try again.",
-      });
-    },
-  });
 
   const handleTranslate = () => {
     if (!englishAdvisory.trim()) {
@@ -51,7 +39,11 @@ export function AdvisoryTranslator() {
       return;
     }
     setMalayalamAdvisory("");
-    run({ englishAdvisory });
+    
+    startTransition(async () => {
+      const { malayalamAdvisory } = await runTranslate({ englishAdvisory });
+      setMalayalamAdvisory(malayalamAdvisory);
+    });
   };
 
   return (
@@ -75,11 +67,11 @@ export function AdvisoryTranslator() {
             className="mt-1"
           />
         </div>
-        <Button onClick={handleTranslate} disabled={running} className="w-full">
-          {running && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {running ? "Translating..." : "Translate to Malayalam"}
+        <Button onClick={handleTranslate} disabled={isPending} className="w-full">
+          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isPending ? "Translating..." : "Translate to Malayalam"}
         </Button>
-        {(running || malayalamAdvisory) && (
+        {(isPending || malayalamAdvisory) && (
           <div className="pt-4 border-t">
             <label className="text-sm font-medium">
               Translated Advisory (Malayalam)
@@ -87,7 +79,7 @@ export function AdvisoryTranslator() {
             <Textarea
               readOnly
               value={
-                running && !malayalamAdvisory
+                isPending && !malayalamAdvisory
                   ? "വിവർത്തനം ചെയ്യുന്നു..."
                   : malayalamAdvisory
               }
