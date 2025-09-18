@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "paddy-cultivation",
+      "description": "A vibrant green paddy field under a clear blue sky.",
+      "imageUrl": "https://picsum.photos/seed/paddy/600/400",
+      "imageHint": "paddy field"
+    },
+    {
+      "id": "common-pests",
+      "description": "A close-up of a leaf with a common agricultural pest on it.",
+      "imageUrl": "https://picsum.photos/seed/pest/600/400",
+      "imageHint": "insect leaf"
+    },
+    {
+      "id": "govt-schemes",
+      "description": "An illustration representing government support or documents.",
+      "imageUrl": "https://picsum.photos/seed/scheme/600/400",
+      "imageHint": "document file"
+    },
+    {
+      "id": "soil-health",
+      "description": "Hands holding rich, dark soil.",
+      "imageUrl": "https://picsum.photos/seed/soil/600/400",
+      "imageHint": "soil hands"
+    }
+  ]
 }
