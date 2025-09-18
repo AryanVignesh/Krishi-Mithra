@@ -59,10 +59,10 @@ export function AppSidebar() {
                     className: "bg-background",
                   }}
                 >
-                  <a>
+                  <>
                     <item.icon className="h-5 w-5" />
                     <span>{item.label}</span>
-                  </a>
+                  </>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -77,6 +77,7 @@ export function AppSidebar() {
                   <Settings className="h-5 w-5" />
                   <span>Settings</span>
                 </Link>
+
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
