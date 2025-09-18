@@ -46,25 +46,23 @@ export function AppSidebar() {
         <SidebarMenu className="flex-1">
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  className={cn(
-                    "justify-start",
-                    pathname === item.href && "bg-primary/10 text-primary"
-                  )}
-                  tooltip={{
-                    children: item.label,
-                    className: "bg-background",
-                  }}
-                >
-                  <>
-                    <item.icon className="h-5 w-5" />
-                    <span>{item.label}</span>
-                  </>
-                </SidebarMenuButton>
-              </Link>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                className={cn(
+                  "justify-start",
+                  pathname === item.href && "bg-primary/10 text-primary"
+                )}
+                tooltip={{
+                  children: item.label,
+                  className: "bg-background",
+                }}
+              >
+                <Link href={item.href}>
+                  <item.icon className="h-5 w-5" />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -77,7 +75,6 @@ export function AppSidebar() {
                   <Settings className="h-5 w-5" />
                   <span>Settings</span>
                 </Link>
-
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
